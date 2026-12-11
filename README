@@ -1,0 +1,152 @@
+ABACUS
+======
+
+Status of this memo
+
+   This document describes the abacus command-line tool, part of the
+   mathrock ecosystem.  Distribution is unrestricted.
+
+1.  Introduction
+
+   abacus fetches avatar images for a given username across a wide set of
+   supported websites and saves them to a local directory.  It is written
+   in Go and distributed as a single binary.
+
+   abacus is not a social network client.  It only resolves publicly
+   exposed avatar URLs and downloads the image file.  No authentication
+   is performed unless an API key is supplied for services that require
+   one (currently unavatar.io).
+
+2.  Design notes
+
+   - No borders, no boxes, no tables in terminal output.
+   - Output colours follow the active eastcape theme (see section 5).
+   - Site list in `abacus sites` is grouped by lookup kind and laid out
+     horizontally, wrapped to fit the terminal width.
+   - All user-facing messages are in English.  No emoji.
+
+3.  Installation
+
+   From source (module github.com/bim-z/mathrock):
+
+       go install github.com/bim-z/mathrock/cmd/abacus/main
+
+   This builds the `abacus` binary into $GOBIN (default $HOME/go/bin).
+
+4.  Usage
+
+       abacus get <username> [flags]
+       abacus sites [flags]
+       abacus --help
+
+   `get` downloads avatars for <username> from every supported site and
+   writes them to ./avatars/<username>/ by default.
+
+   `sites` lists every supported site, grouped by lookup kind
+   (direct, api, graph, regex, page).
+
+5.  Flags
+
+   get:
+
+       -o, --output string   folder to save avatars in (default "avatars")
+       -s, --site strings    only these sites, comma separated
+       -w, --workers int     sites to check at the same time (default 8)
+       -a, --all             show every site, including missing and failed
+
+   sites:
+
+       (no flags besides global)
+
+   Global:
+
+       --theme string        color theme (default follows eastcape config)
+
+   The theme flag is provided by eastcape and accepts any theme name from
+   eastcape.All() (gruvbox, catppuccin, tokyonight, storm, dracula, nord,
+   onedark, solarized, everforest, kanagawa, rosepine, nightfox, monokai,
+   zenburn, ayu, mirage, github, base16, material, horizon).  The active
+   theme can also be set persistently via `eastcape set <theme>` or the
+   EASTCAPE_THEME environment variable.
+
+6.  Supported sites
+
+   Sites are organised by how the avatar URL is resolved.
+
+   DIRECT (avatar URL built directly from username):
+
+       github     gitlab     codeberg     gitea     tumblr
+       instagram  x          tiktok       twitch    threads
+       snapchat   spotify    dribbble
+
+   API (JSON endpoint, field extracted from response):
+
+       reddit        devto        keybase      bluesky     mastodon
+       chesscom      dockerhub    crates       huggingface codeforces
+       scratch       kitsu        duolingo
+
+   GRAPH (GraphQL POST, field extracted from response):
+
+       anilist    hashnode    leetcode
+
+   REGEX (HTML page scanned with a regular expression):
+
+       steam
+
+   PAGE (HTML page scanned for og:image / twitter:image meta tag):
+
+       telegram      youtube      soundcloud   lastfm      letterboxd
+       myanimelist   vimeo        linktree     behance     medium
+       substack      patreon      kofi
+
+   Instagram, X, TikTok, Twitch, Threads, Snapchat, Spotify and Dribbble
+   go through unavatar.io, which allows 50 requests per day per IP.  Set
+   UNAVATAR_KEY to use an API key.
+
+7.  Output
+
+   Each downloaded avatar is saved as:
+
+       <output>/<username>/<slug><extension>
+
+   Example:
+
+       avatars/bimz/github.png
+       avatars/bimz/twitter.jpg
+       avatars/bimz/youtube.webp
+
+   After a run, abacus prints a summary line:
+
+       7 avatars saved to avatars/bimz
+       0 missing, 0 failed, 12.34s
+
+   Use `--all` to see sites that returned missing or failed results.
+
+8.  Examples
+
+   Download every avatar for username "alice":
+
+       abacus get alice
+
+   Download only from GitHub and GitLab:
+
+       abacus get alice -s github,gitlab
+
+   Save to a custom folder:
+
+       abacus get alice -o ~/Downloads/avatars
+
+   List all supported sites with the catppuccin theme:
+
+       abacus sites --theme catppuccin
+
+9.  License
+
+   GNU Affero General Public License v3 or later (AGPL-3.0+).
+   See the copyright header in each source file.
+
+10. Author
+
+   Berlian Bima Seto <bim-z@mathrock>
+
+   mathrock - https://github.com/bim-z/mathrock
